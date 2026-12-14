@@ -6,6 +6,10 @@
 のイベントをオフラインで作成・検証するための、Python・TypeScript・MQL5 のライブラリです。
 正規化してのハッシュ計算、Merkle 木、Ed25519 署名、三値の結果を返す検証を扱います。
 
+**署名後に注文価格が1桁変わったら、見抜けますか？**
+[Python で架空の注文を検証する](#注文を1件検証する) ·
+[ブラウザでサンプル証跡を読む（英語）](examples/explorer-demo/README.md)
+
 導入環境や検証結果を報告する際は、ソースの完全なコミット SHA を記録してください。
 `0.1.0` だけでは、履歴用のプレリリースタグと後続の開発版を区別できません。
 導入手順では固定した開発版のコミットを示し、[CHANGELOG.md](CHANGELOG.md)では
@@ -117,6 +121,36 @@ npm run build
 
 MQL5:同じコミットに固定したチェックアウトから、`mql5/Include/VeritasChain` を `MQL5/Include/` に、必要なスクリプトとエキスパートを
 `MQL5/Scripts/`・`MQL5/Experts/` にコピーします。[mql5/README.md](mql5/README.md) を参照してください。
+
+## 注文を1件検証する
+
+架空のドル円注文に、価格 `151.230` で署名します。署名後に末尾の数字だけを
+変えた場合と、元の注文を信頼できる公開鍵なしで検証した場合を比べます。
+
+Python 3.10 以上と Git を使い、[サンプル](examples/check_order.py)を含むリポジトリの
+ルートで以下を実行します（POSIX シェル）。セットアップ時に[指定のコミット](#インストール)から
+ライブラリと依存パッケージを取得します。実行時は一時的な鍵をメモリ上に生成し、オフラインで検証します。
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install "git+https://github.com/veritaschain/vcp-sdk.git@59860c5d3180ac8bdc2e8b9df500af7ae2c162f7#subdirectory=python"
+.venv/bin/python examples/check_order.py
+```
+
+| 検証する注文 | 結果 | 理由 |
+| --- | --- | --- |
+| 元の注文、公開鍵あり | `VALID` | ハッシュと署名の両方が一致します。 |
+| 価格を `151.231` に変更、公開鍵あり | `INVALID` | 両方の検査で不一致を検出します。 |
+| 元の注文、信頼できる公開鍵なし | `INDETERMINATE` | ハッシュは一致します。署名は検証できません。 |
+
+検証範囲は単一のイベントです。注文の執行、認可、外部アンカー、規格適合は確認しません。
+
+**4つ目のケースを試す。** [SDK をフォーク](https://github.com/veritaschain/vcp-sdk/fork)し、
+`cases` の末尾に `("Edited, no key", edited, None),` を追加してください。
+鍵がなくても、どの検査ができるでしょうか。予想してから再実行し、理由を確認できます。
+
+後で試すときは、このリポジトリをスターで保存できます。
+新しい検証例は [VSO のプロフィール](https://github.com/veritaschain)からフォローできます。
 
 ## 使い方
 
