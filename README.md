@@ -7,6 +7,10 @@ producing and verifying [VeritasChain Protocol (VCP) v1.2](https://github.com/ve
 events offline: canonical hashing, Merkle trees, Ed25519 signatures and
 verification with three-valued results.
 
+**Can you detect a one-digit edit?** [Check a signed order in Python](#try-one-order)
+or [inspect the sample evidence in your browser](examples/explorer-demo/README.md).
+The examples use synthetic orders.
+
 Record the full source commit when reporting an installation or verification
 result: `0.1.0` alone does not distinguish the historical prerelease tag from
 later development revisions. The [installation section](#install) identifies
@@ -137,6 +141,38 @@ npm run build
 
 MQL5: from the same pinned checkout, copy `mql5/Include/VeritasChain` to `MQL5/Include/`, and the scripts and
 experts you want to `MQL5/Scripts/` and `MQL5/Experts/`. See [mql5/README.md](mql5/README.md).
+
+## Try one order
+
+A synthetic USD/JPY order is signed at `151.230`. What changes if someone edits
+the last digit? What if the price stays the same but you lack the trusted key?
+
+From the repository root with [this script](examples/check_order.py) present,
+use Python 3.10+ and Git. The [pinned library](#install) and its dependencies
+download during setup. The script runs offline with a temporary key in memory.
+The commands below use a POSIX shell.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install "git+https://github.com/veritaschain/vcp-sdk.git@59860c5d3180ac8bdc2e8b9df500af7ae2c162f7#subdirectory=python"
+.venv/bin/python examples/check_order.py
+```
+
+| Signed event supplied to the verifier | Result | Why |
+| --- | --- | --- |
+| Original, with the demo key | `VALID` | Event hash and signature match. |
+| Edited to `151.231`, with the demo key | `INVALID` | Both checks detect the edit. |
+| Original, without the trusted key | `INDETERMINATE` | The hash matches. The signature cannot be verified. |
+
+These results cover one event. They do not establish execution, authorization,
+external anchoring or conformance.
+
+**Try a fourth case.** [Fork the SDK](https://github.com/veritaschain/vcp-sdk/fork)
+and append `("Edited, no key", edited, None),` to the `cases` list.
+Predict the result, run it again and inspect the reasons. Which check still works?
+
+If you want to revisit the example, star this repository.
+[Follow VSO](https://github.com/veritaschain) for new verification examples.
 
 ## Quick start (Python)
 
