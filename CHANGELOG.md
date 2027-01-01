@@ -9,6 +9,17 @@ fixed install snapshot is `59860c5d3180ac8bdc2e8b9df500af7ae2c162f7`,
 which includes the `vcp seal` path checks from [PR #18](https://github.com/veritaschain/vcp-sdk/pull/18)
 and the sealing corrections below.
 
+* Documentation only: `INTERPRETATIONS.md` I-7 now states two behaviours it did
+  not cover, both reported from outside VSO in
+  [#32](https://github.com/veritaschain/vcp-sdk/issues/32). A `HashAlgo` string
+  the SDK does not implement, including one outside the schema's enum, is
+  `INDETERMINATE` (`ALGORITHM_UNSUPPORTED`) when `EventHash` is bare hex. The SDK
+  does not apply the VCP v1.0 "Required Extensions" column to v1.2 events. The
+  entry also notes that Python without the optional `blake3` package and
+  TypeScript can differ on a `BLAKE3` event. No code, vector or expected result
+  changes. Neither point is decided; the second is recorded as
+  [vcp-spec#72](https://github.com/veritaschain/vcp-spec/issues/72).
+
 * Sealing preserves the optional top-level `PolicyIdentification` object as unsigned
   metadata. A supplied block must carry the same `PolicyID` as the Header. The
   previous installation snapshot (`28d46e84`) discarded the block.
