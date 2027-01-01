@@ -206,6 +206,22 @@ exactly the RFC 8785 output.
 * A missing `HashAlgo` is treated as `SHA256`, the section 1.5.2 default, with a
   note. A `HashAlgo` (or any other optional Security field) that is present but
   not a string, including `null`, is `INVALID` (`BAD_FORMAT`).
+* A `HashAlgo` string that the SDK does not implement makes the `event_hash`
+  check `INDETERMINATE` (`ALGORITHM_UNSUPPORTED`) when `EventHash` is bare hex.
+  When `EventHash` carries the `sha256:` prefix, the I-2 rule applies first and
+  the check is `INVALID` (`HASH_FORMAT_MISMATCH`). The SDK implements `SHA256`,
+  `SHA3_256` and `BLAKE3`. Every other string is unimplemented: `SHA3_512`,
+  which the v1.2 event schema lists, and any string outside the schema's enum,
+  such as the six `HashAlgo` cases in `test-vectors/hostile.json`. In Python,
+  `BLAKE3` needs the optional `blake3` package and is unimplemented without it.
+  The TypeScript package always includes `BLAKE3`, so the two packages can
+  differ on a `BLAKE3` event when the Python package is installed without that
+  extra. The SDK does not apply the schema's enum to `HashAlgo`, so this result
+  does not tell a listed algorithm that the SDK lacks from a string that is not
+  a listed algorithm. `EventType` is treated differently: a value outside the
+  schema is `INVALID`. Whether a `HashAlgo` string outside the enum should be
+  `INVALID` is open ([#32](https://github.com/veritaschain/vcp-sdk/issues/32)).
+  This entry records the current behaviour and decides nothing.
 * `EventType` must be one of the 27 values in the v1.2 event schema; any other
   value is `INVALID` (`UNKNOWN_EVENT_TYPE`). `EventID`, and `TraceID` when
   supplied, must match the ASCII hexadecimal `8-4-4-4-12` shape used by the
@@ -228,6 +244,19 @@ exactly the RFC 8785 output.
 * The structure check covers the required Header fields and their types and the
   types of the Security fields used. It is not a full JSON Schema validation of
   the v1.2 event schema (Payload module names and field types are not checked).
+* Payload modules by event type: the SDK does not apply the "Required
+  Extensions" column of the VCP v1.0 section 3.2.2 event type table when it
+  verifies v1.2 events. An `ORD` event without `VCP-RISK`, or a `SIG` event
+  without `VCP-GOV`, produces no check and no note. v1.2 section 3.2 says that
+  the core event types are inherited from v1.0 and does not say whether that
+  column is inherited. The v1.2 event schema requires a module by event type
+  only for `ERASURE` (`VCP-PRIVACY`). In `test-vectors/vectors.json`, all 13
+  `SIG` events lack `VCP-GOV` and all 11 `ORD` events lack `VCP-RISK`. The
+  question belongs to the specification and is recorded as
+  [vcp-spec#72](https://github.com/veritaschain/vcp-spec/issues/72); it was
+  reported in [#32](https://github.com/veritaschain/vcp-sdk/issues/32). Until it
+  is decided, a `VALID` report from the SDK says nothing about which modules an
+  event carries.
 * JSON input is parsed strictly by both packages: duplicate keys, `NaN`,
   numbers outside binary64 range, a byte-order mark, nesting deeper than 128
   levels and integer literals longer than 4,300 digits are rejected. JSON Lines
