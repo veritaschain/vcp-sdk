@@ -22,8 +22,7 @@ included in that installation snapshot.
 >
 > * **First-party.** This SDK is written by VeritasChain Co., Ltd., which operates
 >   the VeritasChain Standards Organization (VSO). It is not an external or
->   independent implementation and does not change VSO's disclosed count of
->   external implementations (zero).
+>   independent implementation.
 > * **Not certified, not a conformance claim.** A `VALID` result from this
 >   verifier means the checks it ran matched. It does not mean that the producing
 >   system conforms to VCP or VAP.
@@ -98,7 +97,7 @@ at format only says so in its name (`anchor_timestamp_format`).
 The [interoperability workplan and shared boundary fixtures](docs/INTEROPERABILITY_WORKPLAN.md)
 exercise these choices in Python and TypeScript, including exact signature bytes,
 unsigned anchor metadata, and unavailable external proof. They are first-party,
-non-normative research fixtures; specification adoption and independent reproduction remain open.
+non-normative research fixtures.
 
 The [Explorer evidence demo](examples/explorer-demo/README.md) supplies a deterministic
 Python-produced batch for the optional Explorer API and GUI integration. It includes
